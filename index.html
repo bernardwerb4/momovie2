@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>영화 기록 앱</title>
+  <style>
+    .tag {
+  cursor: pointer;
+  margin-right: 6px;
+  color: #aab0ff;
+}
+
+.tag:hover {
+  text-decoration: underline;
+  opacity: 0.8;
+}
+
+    .movie-tags {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #aab0ff;
+  opacity: 0.9;
+}
+
+    .movie-date {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+    body.light {
+  background: #f7f4ec; /* 아이보리 */
+  color: #2c2c2c;
+}
+
+body.light .app {
+  background: #fff2c6; /* 버터색 */
+}
+
+body.light li {
+  background: #fff9e6;
+}
+
+body.light button {
+  background: #ffcc4d;
+  color: #2c2c2c;
+}
+    .movie-item {
+  position: relative;
+}
+
+#themeToggle {
+  margin-top: 10px;  /* 원하는 만큼 조절 (8~16px 추천) */
+}
+
+#themeToggle {
+  opacity: 0.75;        /* 기본은 은근하게 */
+  transition: 0.2s;    /* 호버 시 부드럽게 */
+}
+
+#themeToggle:hover {
+  opacity: 1;          /* 마우스 올리면 또렷 */
+}
+
+.movie-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+    .edit-btn {
+  background: transparent;
+  border: none;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.edit-btn:hover {
+  opacity: 1;
+}
+    .delete-btn {
+  background-color: #ddd;   /* 연한 회색 */
+  color: #555;              /* 글자도 살짝 연하게 */
+  opacity: 0.7;             /* 살짝 투명 */
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  opacity: 1;               /* 마우스 올리면 또렷하게 */
+  background-color: #ccc;
+}
+    .stars {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.stars span {
+  opacity: 0.4;
+  transition: transform 0.1s ease, opacity 0.1s ease;
+}
+
+.stars span.active {
+  opacity: 1;
+}
+
+.stars span:hover {
+  transform: scale(1.1);
+}
+    .movie-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.movie-title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.movie-rating {
+  color: #ffd166;
+  font-size: 14px;
+}
+
+.movie-comment {
+  font-size: 13px;
+  opacity: 0.9;
+  line-height: 1.4;
+  word-break: break-word;
+}
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0f1226;
+    color: #f5f7ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  .app {
+    background: #1a1f4d;
+    padding: 24px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  input, select {
+  width: 100%;
+  height: 44px;          /* 높이 통일 */
+  padding: 0 12px;      /* 위아래 패딩 제거 */
+  line-height: 44px;    /* 글자 세로 가운데 정렬 */
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  box-sizing: border-box;
+}
+
+  button {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: none;
+    background: #6c7cff;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 16px;
+  }
+
+  li {
+    background: #0f1226;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  li button {
+    width: auto;
+    background: #ff6c6c;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <h1>🎬 나의 영화 기록</h1>
+
+    <input id="searchInput" type="text" placeholder="영화 제목 검색..." />
+
+    <input id="movieInput" type="text" placeholder="영화 제목" />
+
+    <input id="dateInput" type="date" />
+
+    <div id="ratingInput" class="stars">
+  <span data-value="1">⭐️</span>
+  <span data-value="2">⭐️</span>
+  <span data-value="3">⭐️</span>
+  <span data-value="4">⭐️</span>
+  <span data-value="5">⭐️</span>
+</div>
+
+    <input id="commentInput" type="text" placeholder="감상평" />
+
+    <input id="tagInput" type="text" placeholder="태그 (예: 힐링, 공포, 재관람)" />
+
+    <button onclick="addMovie()">추가</button>
+    <button id="themeToggle">☀️ 라이트 모드</button>
+
+    <ul id="movieList"></ul>
+  </div>
+</body>
+
+<script>
+  let movies = [];
+  let selectedRating = 0;
+  let editingIndex = null;
+  let activeTag = null;
+
+  document.querySelectorAll("#ratingInput span").forEach((star) => {
+    star.addEventListener("click", () => {
+      selectedRating = Number(star.dataset.value);
+
+      document.querySelectorAll("#ratingInput span").forEach((s) => {
+        s.classList.toggle("active", Number(s.dataset.value) <= selectedRating);
+      });
+    });
+  });
+
+function renderMovies() {
+  const list = document.getElementById("movieList");
+  list.innerHTML = "";
+
+  const filtered = activeTag
+    ? movies.filter(movie => (movie.tags || []).includes(activeTag))
+    : movies;
+
+  filtered.forEach((movie, index) => {
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      <div class="movie-text">
+        <div class="movie-title">🎬 ${movie.title}</div>
+        <div class="movie-date">📅 ${movie.date}</div>
+        <div class="movie-rating">${"⭐️".repeat(movie.rating)}</div>
+        <div class="movie-comment">${movie.comment}</div>
+        <div class="movie-tags">
+  ${(movie.tags || [])
+    .map(tag => `<span class="tag">#${tag}</span>`)
+    .join(" ")}
+      </div>
+      <div class="movie-actions">
+        <button class="edit-btn" onclick="editMovie(${index})">✏️</button>
+        <button class="delete-btn" onclick="deleteMovie(${index})">🗑️</button>
+      </div>
+    `;
+
+    list.appendChild(li);
+  });
+  document.querySelectorAll(".tag").forEach(tagEl => {
+  tagEl.addEventListener("click", () => {
+    const tagText = tagEl.textContent.replace("#", "");
+
+    if (activeTag === tagText) {
+      activeTag = null;   // 같은 태그 다시 누르면 해제
+    } else {
+      activeTag = tagText;
+    }
+
+    renderMovies();
+  });
+});
+}
+
+  function startEdit(index) {
+    const movie = movies[index];
+    editingIndex = index;
+
+    document.getElementById("movieInput").value = movie.title;
+    document.getElementById("commentInput").value = movie.comment;
+    selectedRating = movie.rating;
+
+    document.querySelectorAll("#ratingInput span").forEach((s) => {
+      s.classList.toggle("active", Number(s.dataset.value) <= selectedRating);
+    });
+  }
+
+  function addMovie() {
+    const title = document.getElementById("movieInput").value;
+    const date = document.getElementById("dateInput").value;
+    const rating = "⭐️".repeat(selectedRating);
+    const comment = document.getElementById("commentInput").value;
+const tagInput = document.getElementById("tagInput");
+const tags = tagInput.value
+  .split(",")
+  .map(t => t.trim())
+  .filter(t => t !== "");
+    
+    if (!title || selectedRating === 0 || !comment || !date) {
+      alert("제목, 관람일, 별점, 감상평을 모두 입력해줘!");
+      return;
+    }
+
+    const newMovie = {
+      title,
+      date,
+      rating: selectedRating,
+      tags,
+      comment,
+    };
+
+    if (editingIndex !== null) {
+      movies[editingIndex] = newMovie;
+      editingIndex = null;
+    } else {
+      movies.unshift(newMovie);
+    }
+
+    saveMovies();
+    renderMovies();
+    resetForm();
+  }
+
+  function resetForm() {
+    document.getElementById("movieInput").value = "";
+    document.getElementById("dateInput").value = "";
+    document.getElementById("commentInput").value = "";
+    selectedRating = 0;
+
+    document.querySelectorAll("#ratingInput span").forEach((s) => {
+      s.classList.remove("active");
+    });
+  }
+
+  function saveMovies() {
+    localStorage.setItem("movies", JSON.stringify(movies));
+  }
+
+  function loadMovies() {
+    const saved = localStorage.getItem("movies");
+    if (saved) {
+      movies = JSON.parse(saved);
+      renderMovies();
+    }
+  }
+
+  loadMovies();
+
+  const toggleBtn = document.getElementById("themeToggle");
+
+  if (!localStorage.getItem("theme")) {
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  if (!prefersDark) {
+    document.body.classList.add("light");
+  }
+}
+
+  // 🔹 저장된 테마 불러오기 (페이지 처음 로드될 때)
+const savedTheme = localStorage.getItem("theme");
+if (savedTheme === "light") {
+  document.body.classList.add("light");
+  toggleBtn.textContent = "🌙 다크 모드";
+} else {
+  toggleBtn.textContent = "☀️ 라이트 모드";
+}
+
+// 🔹 버튼 클릭 시 토글 + 저장
+toggleBtn.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+
+  const isLight = document.body.classList.contains("light");
+  toggleBtn.textContent = isLight ? "🌙 다크 모드" : "☀️ 라이트 모드";
+
+  localStorage.setItem("theme", isLight ? "light" : "dark");
+});
+
+  const searchInput = document.getElementById("searchInput");
+
+searchInput.addEventListener("input", (e) => {
+  const keyword = e.target.value;
+  renderMovies(keyword);
+});
+
+window.editMovie = function(index) {
+  const movie = movies[index];
+
+  const newTitle = prompt("🎬 새 제목", movie.title);
+  if (newTitle === null) return;
+
+  const newcomment = prompt("✏️ 새 감상평", movie.comment);
+  if (newcomment === null) return;
+
+  const newRating = prompt("⭐ 새 별점 (1~5)", movie.rating);
+  if (newRating === null) return;
+
+  const ratingNum = Number(newRating);
+if (ratingNum < 1 || ratingNum > 5) {
+  alert("별점은 1~5 사이로 입력해줘!");
+  return;
+}
+movie.rating = ratingNum;
+
+  const newTags = prompt("🏷️ 새 태그 (쉼표로 구분)", movie.tags.join(", "));  
+  if (newTags === null) return;
+
+  movie.title = newTitle.trim();
+  movie.comment = newcomment.trim();
+  movie.rating = Number(newRating) || movie.rating;
+  movie.tags = newTags
+    .split(",")
+    .map(t => t.trim())
+    .filter(Boolean);
+
+  saveMovies();
+  renderMovies();
+};
+
+function deleteMovie(index) {
+  if (!confirm("정말 삭제할까? 😢")) return;
+
+  movies.splice(index, 1);
+  saveMovies();
+  renderMovies();
+}
+
+</script>
+
+</body>
+</html>
